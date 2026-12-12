@@ -17,6 +17,15 @@
  *
  * Every table has id="t-<card>-<section>-<slug>" and the classes
  * "grammar-table card-<card> section-<section>".
+ *
+ * Cross-references (e.g. "see 2a.III") are relative links with class
+ * "xref". Link targets inside a page use these ids:
+ *   item-a, item-b, ...   lettered list items (1b)
+ *   note-i, note-ii       numbered intro notes on a card page (5a, 5b)
+ *   footnotes             a section's footnotes
+ *   footnote-4            one footnote (2a.II)
+ *   notes                 the notes row of a table (1a.III)
+ *   temporal, case-acc    a table row group (8b.II, 1a.III)
  */
 
 :root {
@@ -136,8 +145,11 @@ p.intro { margin: 0 0 0.5rem; }
 
 /* ----------------------------------------------------------------- lists */
 
-ul.items { padding-left: 1.4rem; }
-ul.items li { margin: 0.2rem 0; }
+ul.items, ol.items { padding-left: 1.4rem; }
+ul.items li, ol.items li { margin: 0.2rem 0; }
+ol.items li { padding-left: 0.2rem; }
+ol.items ul { list-style: circle; padding-left: 1.4rem; }
+:target { background: #fff3b0; }
 ul.items li.subheading { list-style: none; margin-left: -1.4rem; font-weight: bold; margin-top: 0.6rem; }
 ul.verbs, ul.prefixes { columns: 2 20rem; }
 ul.words { columns: 3 14rem; }
