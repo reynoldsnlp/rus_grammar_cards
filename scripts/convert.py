@@ -589,7 +589,7 @@ def card_4b():
     s = Spec(T[26], (0, 11), cols, caption=chtml(26, 0, 0) + f'<br><span class="part">{chtml(26, 6, 0, [1])}</span>',
              drop=[0, 2, 3, 4, 5, 6], head=[1],
              rowclass={1: "header", 7: "gender-masc", 8: "gender-neut", 9: "gender-fem", 10: "number-pl"})
-    table_page("4b", "I", "bozhii-archaic", "Soft Adjectives: Archaic Forms of бóжий", s)
+    table_page("4b", "I", "bozhii-archaic", "Soft Adjectives: Archaic Forms of бо́жий", s)
 
     s = Spec(T[27], (0, 7), cols, caption=chtml(27, 0, 0), drop=[0], head=[1], foot=[6],
              rowclass={1: "header", **gender_rows})
@@ -905,7 +905,7 @@ def card_9a():
 def card_9b():
     list_page("9b", "I", "indeclinable-nouns", "Indeclinable Nouns", chtml(77, 0, 1), split_commas(cell(77, 1, 1)))
     for ti, num, slug, title in [(78, "II", "masculine-locative", "Masculine ‘Locative’ Case"),
-                                 (79, "III", "masculine-plural-a", "Masculine Plural in ~á"),
+                                 (79, "III", "masculine-plural-a", "Masculine Plural in ~а́"),
                                  (80, "IV", "masculine-two-plurals", "Masculine Nouns with 2 Plural Forms"),
                                  (81, "V", "plural-ya", "Masculine and Neuter Nouns with Plural ~́ья")]:
         t = T[ti]

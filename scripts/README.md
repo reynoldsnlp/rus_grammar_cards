@@ -14,7 +14,11 @@ Both scripts take an optional output directory argument; the default is `docs/`.
 - `docxgrid.py` reads the Word tables into a grid. It handles merged
   cells, shading, Wingdings arrows, and the inline pictures that stand
   for the shifting-stress mark (rendered as a letter with U+033D
-  COMBINING X ABOVE).
+  COMBINING X ABOVE). It also writes every accent as a combining mark on a
+  true Cyrillic letter: the `.docx` mostly types stressed vowels as Latin
+  precomposed letters (`á é ó ý à è ò ë`), which become Cyrillic letters plus
+  U+0301/U+0300 (`ë` becomes `ё`). Genuine Latin text (the 6a/6b `s`/`e`
+  stress notation, `café`, etc.) is left alone.
 - `render.py` turns a table, or part of one, into an HTML `<table>`
   with classes on every row, column, and cell.
 - `convert.py` defines the split and layout of every card section and

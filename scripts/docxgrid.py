@@ -112,7 +112,96 @@ def paragraph_runs(p):
                 name = pr.get("name", "") if pr is not None else ""
                 if name.startswith("Picture "):
                     runs.append(Run(PICTURES[int(name.split()[1])], **fmt))
-    return runs
+    return normalize_runs(runs)
+
+
+# Latin letters that the source uses in place of the Cyrillic letters they
+# look like, mostly as precomposed stressed vowels (á é ó ý à è ò ë).
+HOMOGLYPHS = dict(zip("aeopcyxkAEOPCYXKMTHB", "аеорсухкАЕОРСУХКМТНВ"))
+# Cyrillic letters that are letters of the alphabet in their own right and
+# so stay precomposed.
+LATIN_OF = {v: k for k, v in HOMOGLYPHS.items()}
+KEEP_COMPOSED = {"ё": "ё", "Ё": "Ё", "й": "й", "Й": "Й"}
+WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|[̀-ͯ])*|[̀-ͯ]+")
+WARNED = set()
+
+
+def _script(ch):
+    name = unicodedata.name(ch, "")
+    return "cyr" if "CYRILLIC" in name else "lat" if "LATIN" in name else None
+
+
+def _decompose(ch):
+    """Split a precomposed letter into base + combining marks (except ё/й)."""
+    if ch in "ёЁйЙ" or not unicodedata.decomposition(ch) or ch.isascii():
+        return ch
+    d = unicodedata.normalize("NFD", ch)
+    return d if len(d) > 1 and unicodedata.category(d[0]).startswith("L") else ch
+
+
+def normalize_text(s):
+    """Write every accent as a combining mark on a true Cyrillic letter."""
+    s = "".join(_decompose(c) for c in s)
+
+    def fix(m):
+        w = m.group(0)
+        # Split the word into runs of one script; marks stay with their letter.
+        runs = [[_script(w[0]), w[0]]]
+        for c in w[1:]:
+            s_ = runs[-1][0] if unicodedata.combining(c) else _script(c)
+            if s_ == runs[-1][0]:
+                runs[-1][1] += c
+            else:
+                runs.append([s_, c])
+        has_cyr = any(s_ == "cyr" for s_, _ in runs)
+        lat_letters = [c for s_, t in runs if s_ == "lat" for c in t if c.isalpha()]
+        accented = any(unicodedata.combining(c) for c in w)
+        out = []
+        for s_, t in runs:
+            letters = [c for c in t if c.isalpha()]
+            if s_ == "lat" and all(c in HOMOGLYPHS for c in letters) and (
+                    # Latin lookalikes inside a Cyrillic word (полторá), or a
+                    # lone stressed vowel such as the ending ~ó
+                    has_cyr or (accented and len(lat_letters) == len(letters))):
+                t = "".join(HOMOGLYPHS.get(c, c) for c in t)
+            elif (s_ == "cyr" and len(letters) == 1 and len(t) == 1
+                  and lat_letters and not accented and t in LATIN_OF):
+                t = LATIN_OF[t]  # a stray Cyrillic letter in English (nо)
+            elif s_ == "lat" and has_cyr and w not in WARNED:
+                WARNED.add(w)
+                print("note: Latin letters kept in mixed word:", w)
+            out.append(t)
+        w = "".join(out)
+        for k, v in KEEP_COMPOSED.items():
+            w = w.replace(k, v)
+        return w
+
+    s = WORD.sub(fix, s)
+    # A mark with no letter to sit on (e.g. январь ́ = "stress on the ending")
+    # goes on a no-break space so HTML whitespace handling cannot remove it.
+    return re.sub(r"[ \t](?=[̀-ͯ])", " ", s)
+
+
+def normalize_runs(runs):
+    """normalize_text across a paragraph, keeping each run's formatting.
+
+    Words may be split across runs (e.g. a bold stressed vowel), so the
+    whole paragraph is normalized at once and then cut back into runs.
+    """
+    pieces = [(i, "".join(_decompose(c) for c in r.text)) for i, r in enumerate(runs)]
+    owner = [i for i, t in pieces for _ in t]
+    text = "".join(t for _, t in pieces)
+    new = normalize_text(text)
+    if len(new) != len(text):  # only ё/й recomposition changes length
+        new_owner, j = [], 0
+        for ch in new:
+            new_owner.append(owner[j])
+            j += 2 if ch in "ёЁйЙ" and text[j] not in "ёЁйЙ" else 1
+        owner = new_owner
+    texts = [""] * len(runs)
+    for ch, i in zip(new, owner):
+        texts[i] += ch
+    return [Run(t, *r.fmt()) for t, r in zip(texts, runs) if t]
 
 
 class Cell:
