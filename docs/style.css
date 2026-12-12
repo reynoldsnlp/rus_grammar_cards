@@ -1,0 +1,159 @@
+/*
+ * Russian Grammar Cards
+ *
+ * Class names shared across tables (on <tr>, <col>, <th>/<td>, and <tbody>):
+ *
+ *   Structure     header, notes, examples, note, part, subheading
+ *   Case          case-nom, case-acc, case-acc-inan, case-gen, case-prep,
+ *                 case-dat, case-inst, no-preposition
+ *   Gender        gender-masc, gender-neut, gender-fem
+ *   Number        number-sg, number-pl
+ *   Person        person-1, person-2, person-3
+ *   Tense         tense-past, tense-pres, tense-fut
+ *   Aspect        aspect-impf, aspect-pf
+ *   Conjugation   conj-1, conj-2
+ *   Stress        stress-stem, stress-end, stress-shifting (and variants)
+ *   Language      russian, english
+ *
+ * Every table has id="t-<card>-<section>-<slug>" and the classes
+ * "grammar-table card-<card> section-<section>".
+ */
+
+:root {
+  --border: #555;
+  --rule: #bbb;
+  --header-bg: #e6e6e6;
+  --shade-bg: #c0c0c0;
+  --band-bg: #f3f3f3;
+  --text: #111;
+  --muted: #555;
+  --link: #1a4f8a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+a { color: var(--link); }
+
+.breadcrumbs {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 0;
+  font-size: 0.9rem;
+}
+
+h1 { font-size: 1.4rem; margin: 0.5rem 0 0.75rem; }
+
+.revised { color: var(--muted); font-size: 0.9rem; margin-top: -0.5rem; }
+
+/* ---------------------------------------------------------------- tables */
+
+table.grammar-table {
+  border-collapse: collapse;
+  margin: 0.5rem 0 1rem;
+}
+
+h1 .part { display: block; font-size: 1.1rem; margin-top: 0.2rem; }
+h1 b { font-weight: bold; }
+h1:has(b) { font-weight: normal; }
+h1 > b:first-child { font-size: 1.5rem; }
+
+p.intro { margin: 0 0 0.5rem; }
+
+.grammar-table th,
+.grammar-table td {
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.45rem;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.grammar-table th {
+  background: var(--header-bg);
+  font-weight: normal;
+}
+
+.grammar-table thead th { font-weight: bold; }
+
+/* Long prose cells read better left-aligned. */
+.grammar-table td.examples,
+.grammar-table td.notes,
+.grammar-table td.note,
+.grammar-table td.meaning,
+.grammar-table td.english,
+.grammar-table td.expression,
+.grammar-table td.formation,
+.grammar-table td.attributive,
+.grammar-table td.predicative,
+.grammar-table th.english {
+  text-align: left;
+}
+
+.footnotes {
+  font-size: 0.85rem;
+  max-width: 60rem;
+  margin: -0.6rem 0 1rem;
+}
+.footnotes p { margin: 0.15rem 0; }
+
+.grammar-table tfoot td,
+.grammar-table td.notes {
+  border: none;
+  text-align: left;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.1rem 0;
+}
+
+/* Groups of rows (cases, conjugations, prepositions) get a heavier rule. */
+.grammar-table tbody + tbody { border-top: 3px solid var(--border); }
+
+/* Banding for long grouped lists (e.g. 5b prepositions). */
+.card-5b tbody:nth-of-type(even) td,
+.card-3a.section-v tbody:nth-of-type(even) td { background: var(--band-bg); }
+.card-5b tbody + tbody,
+.card-3a.section-v tbody + tbody { border-top-width: 1px; }
+
+/* Semantic shading carried over from the cards. */
+.grammar-table .mutates { background: var(--shade-bg); }
+.grammar-table .unexpected { background: var(--header-bg); }
+.grammar-table .exception,
+.grammar-table .subheading { background: var(--header-bg); }
+.grammar-table td.reflexive { background: var(--header-bg); }
+
+/* ----------------------------------------------------------------- lists */
+
+ul.items { padding-left: 1.4rem; }
+ul.items li { margin: 0.2rem 0; }
+ul.items li.subheading { list-style: none; margin-left: -1.4rem; font-weight: bold; margin-top: 0.6rem; }
+ul.verbs, ul.prefixes { columns: 2 20rem; }
+ul.words { columns: 3 14rem; }
+ul.words li { break-inside: avoid; }
+
+p.note { max-width: 60rem; font-size: 0.95rem; }
+
+/* ---------------------------------------------------------------- index */
+
+ul.cards { list-style: none; padding: 0; columns: 2 24rem; }
+ul.cards > li { break-inside: avoid; margin-bottom: 1rem; }
+ul.cards > li > a { font-weight: bold; font-size: 1.1rem; }
+ul.cards ul { margin: 0.25rem 0 0; padding-left: 1.2rem; font-size: 0.95rem; }
+ul.sections li { margin: 0.25rem 0; }
+
+@media print {
+  .breadcrumbs { display: none; }
+  main { max-width: none; overflow: visible; }
+}
