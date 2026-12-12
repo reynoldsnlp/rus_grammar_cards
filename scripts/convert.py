@@ -1,4 +1,8 @@
-"""Convert ReynoldsGrammarCards.docx into per-table HTML pages under docs/."""
+"""One-time conversion of old/ReynoldsGrammarCards.docx into per-table HTML pages.
+
+The output was committed as docs/, which is now the master copy. See
+scripts/README.md.
+"""
 import html
 import os
 import re
@@ -11,7 +15,14 @@ from render import Spec, WARNINGS, attrs, cell_html, render_table, warn  # noqa:
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, "old", "ReynoldsGrammarCards.docx")
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "docs")
+# docs/ is now the master copy and is edited by hand, so this script must not
+# write there: regenerating would overwrite those edits.
+if len(sys.argv) != 2:
+    sys.exit("usage: python3 scripts/convert.py OUTPUT_DIR  (not docs/; see scripts/README.md)")
+OUT = os.path.abspath(sys.argv[1])
+if os.path.realpath(OUT) == os.path.realpath(os.path.join(REPO, "docs")):
+    sys.exit("refusing to write into docs/: the HTML there is the master copy "
+             "and may have been edited since the conversion. Use another directory.")
 SITE = "Russian Grammar Cards"
 REVISED = "2016-01-22"
 

@@ -1,5 +1,11 @@
 # Old versions
 
+> **This folder is an archive, not the master copy.** The grammar cards
+> now live as HTML in `docs/`, and all content changes are made there. The
+> Word files here are no longer edited and are out of date relative to the
+> HTML. Use the PDFs only as a visual reference when fixing display issues
+> in the HTML (see the main `README.md`).
+
 Archived versions of the grammar cards. PDF filenames use `YYYY-MM-DD` dates.
 
 ## Word source files
@@ -9,7 +15,7 @@ Archived versions of the grammar cards. PDF filenames use `YYYY-MM-DD` dates.
 | `ReynoldsGrammarCards.doc` | 2013-03-22 | March 2013 version. Matches `ReynoldsGrammarCards_2013-03-22.pdf`. |
 | `ReynoldsGrammarCards_Experiment.doc` | 2013-07-15 | Revised summer 2013 version, which became the main working copy. Matches the PDFs from `ReynoldsGrammarCards_Experiment.pdf` (2013-06-04) through `ReynoldsGrammarCards_2013-07-15.pdf`. |
 | `ReynoldsGrammarCards_ExperimentBW.doc` | 2013-07-15 | Black-and-white copy of `_Experiment.doc` for printing. The text is identical; only the color formatting was removed. |
-| `ReynoldsGrammarCards.docx` | 2016-01-22 | Later reworking based on `_Experiment.doc` (not the March 2013 `.doc`). Source of the `ReynoldsGrammarCards_2016-01-22*.pdf` files (see notes below). |
+| `ReynoldsGrammarCards.docx` | 2016-01-22 | Later reworking based on `_Experiment.doc` (not the March 2013 `.doc`). Source of the `ReynoldsGrammarCards_2016-01-22*.pdf` files (see notes below), and the last Word version: the HTML in `docs/` was converted from it. |
 
 Despite the name, the "Experiment" files are not side experiments. They are
 the main line of revision from June–July 2013.

@@ -1,15 +1,23 @@
 # Scripts
 
-These scripts generate the HTML grammar cards in `docs/` from
-`old/ReynoldsGrammarCards.docx` (2016-01-22). They use only the
-Python 3 standard library.
+These scripts did the one-time conversion of
+`old/ReynoldsGrammarCards.docx` (2016-01-22) into the HTML in `docs/`.
+They are kept as a record of how the HTML was made. They are **not** part of
+an ongoing workflow.
+
+The HTML in `docs/` is now the master copy and is edited by hand, so the
+HTML must not be regenerated from the `.docx`. That would overwrite those
+edits with the old Word content. `convert.py` refuses to write into `docs/`.
+To see what the converter produces, for example when comparing it with the
+current HTML, write to another directory:
 
 ```sh
-python3 scripts/convert.py          # write the HTML pages into docs/
-python3 scripts/verify.py           # check that no text from the .docx was lost
+python3 scripts/convert.py /tmp/cards-from-docx   # regenerate into a scratch directory
+diff -r /tmp/cards-from-docx docs                 # compare with the current HTML
+python3 scripts/verify.py /tmp/cards-from-docx    # check that no .docx text was lost
 ```
 
-Both scripts take an optional output directory argument; the default is `docs/`.
+The scripts use only the Python 3 standard library.
 
 - `docxgrid.py` reads the Word tables into a grid. It handles merged
   cells, shading, Wingdings arrows, and the inline pictures that stand
@@ -30,9 +38,11 @@ Both scripts take an optional output directory argument; the default is `docs/`.
   letters that name Russian letters in English text (`use o` → `use о`).
   It also marks Russian text with `lang="ru"`, on whole cells and list items
   where possible and with `<span lang="ru">` inside mixed-language text.
-- `verify.py` compares the words in the `.docx` with the words in the
-  generated HTML. Expected differences are card labels, dates, and
+- `verify.py` compares the words in the `.docx` with the words in a
+  directory of generated HTML (by default `docs/`, which drifts from the
+  `.docx` as the HTML is edited). Expected differences are card labels, dates, and
   headers that were added or repeated.
 
-`docs/style.css` is edited by hand; `convert.py` does not overwrite it.
-The class names used in the HTML are documented at the top of that file.
+`convert.py` does not write `docs/style.css`, which was always edited by
+hand. The class names used in the HTML are documented at the top of that
+file.
