@@ -23,6 +23,13 @@ Both scripts take an optional output directory argument; the default is `docs/`.
   with classes on every row, column, and cell.
 - `convert.py` defines the split and layout of every card section and
   writes the card indexes and the top-level `docs/index.html`.
+- `typography.py` modernizes the typography of every page (text only, never
+  tags): `. . .` → `…`, `---` → `—`, number ranges and spaced hyphens → en
+  dash, `60-M` → `60−M` (minus), the zero-ending `ø` → `∅`, straight and wrong-way quotes → curly
+  quotes, the 7a.III phonetic stand-ins `Λ ә I` → IPA `ʌ ə ɪ`, and Latin
+  letters that name Russian letters in English text (`use o` → `use о`).
+  It also marks Russian text with `lang="ru"`, on whole cells and list items
+  where possible and with `<span lang="ru">` inside mixed-language text.
 - `verify.py` compares the words in the `.docx` with the words in the
   generated HTML. Expected differences are card labels, dates, and
   headers that were added or repeated.

@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from docxgrid import Run, body_paragraphs, load_tables, runs_to_html  # noqa: E402
+from typography import fix_text, polish  # noqa: E402
 from render import Spec, WARNINGS, attrs, cell_html, render_table, warn  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,21 +61,21 @@ CARD_NOTES = {k: [] for k, _ in CARDS}
 SECTIONS = {k: [] for k, _ in CARDS}  # card -> [(filename, title)]
 
 
-def page(title, crumbs, body, depth=1):
+def page(title, crumbs, body, depth=1, ipa=False):
     up = "../" * depth
-    nav = " › ".join(f'<a href="{href}">{html.escape(text)}</a>' for href, text in crumbs)
+    nav = " › ".join(f'<a href="{href}">{html.escape(fix_text(text))}</a>' for href, text in crumbs)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} · {SITE}</title>
+<title>{html.escape(fix_text(title))} · {SITE}</title>
 <link rel="stylesheet" href="{up}style.css">
 </head>
 <body>
 <nav class="breadcrumbs">{nav}</nav>
 <main>
-{body}
+{polish(body, ipa=ipa)}
 </main>
 </body>
 </html>
@@ -93,7 +94,7 @@ def emit(card, num, slug, title, body_html):
     full_title = f"{card}.{num} {title}"
     crumbs = [("../index.html", SITE), ("index.html", card_label(card))]
     with open(os.path.join(OUT, card, fname), "w", encoding="utf-8") as f:
-        f.write(page(full_title, crumbs, body_html))
+        f.write(page(full_title, crumbs, body_html, ipa=(card, num) == ("7a", "III")))
     SECTIONS[card].append((fname, f"{num}. {title}"))
 
 

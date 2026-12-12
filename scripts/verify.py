@@ -15,8 +15,12 @@ DOCS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "docs")
 body = load_body(os.path.join(REPO, "old", "ReynoldsGrammarCards.docx"))
 
 
+# Characters that typography.py deliberately replaces (7a.III phonetics).
+SAME = str.maketrans({"ә": "ə", "Λ": "ʌ", "ɪ": "I", "ø": "∅"})
+
+
 def norm_words(text):
-    text = unicodedata.normalize("NFC", text)
+    text = unicodedata.normalize("NFC", text).translate(SAME)
     return re.findall(r"[\ẁ-ͯ]+", text.lower())
 
 
@@ -30,14 +34,14 @@ for f in glob.glob(DOCS + "/**/*.html", recursive=True):
         continue
     s = open(f, encoding="utf-8").read()
     s = re.sub(r"<title>.*?</title>|<nav.*?</nav>", " ", s, flags=re.S)
-    s = re.sub(r"</?(b|i|u|sup)>", "", s)
+    s = re.sub(r"</?(b|i|u|sup|span)\b[^>]*>", "", s)
     s = html.unescape(re.sub(r"<[^>]+>", " ", s))
     out.update(norm_words(s))
 # card index notes count too
 for f in glob.glob(DOCS + "/*/index.html"):
     s = open(f, encoding="utf-8").read()
-    notes = re.findall(r'<p class="note">(.*?)</p>', s, flags=re.S)
-    notes = re.sub(r"</?(b|i|u|sup)>", "", " ".join(notes))
+    notes = re.findall(r'<p class="note"[^>]*>(.*?)</p>', s, flags=re.S)
+    notes = re.sub(r"</?(b|i|u|sup|span)\b[^>]*>", "", " ".join(notes))
     out.update(norm_words(html.unescape(re.sub(r"<[^>]+>", " ", notes))))
 
 missing = src - out
