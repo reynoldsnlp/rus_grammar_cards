@@ -26,6 +26,15 @@
  *   footnote-4            one footnote (2a.II)
  *   notes                 the notes row of a table (1a.III)
  *   temporal, case-acc    a table row group (8b.II, 1a.III)
+ *
+ * Umbrella pages (<card>/card.html, 2a/ii.html, ...) show other pages in
+ * <iframe class="embed">; see embed.js and "umbrella pages" below. Classes
+ * for an embedded page (set on its <html>):
+ *   embedded              always (added by embed.js)
+ *   natural               tables keep their natural width
+ *   part-only             show only the heading's .part line
+ *   columns [grouped] [columns-2]
+ *                         flow a long two-column list in columns (5a, 5b)
  */
 
 :root {
@@ -162,8 +171,114 @@ p.note { max-width: 60rem; font-size: 0.95rem; }
 ul.cards { list-style: none; padding: 0; columns: 2 24rem; }
 ul.cards > li { break-inside: avoid; margin-bottom: 1rem; }
 ul.cards > li > a { font-weight: bold; font-size: 1.1rem; }
+ul.cards > li > a + a { font-weight: normal; font-size: 0.9rem; }
 ul.cards ul { margin: 0.25rem 0 0; padding-left: 1.2rem; font-size: 0.95rem; }
 ul.sections li { margin: 0.25rem 0; }
+
+/* -------------------------------------------------------- umbrella pages */
+
+/*
+ * Umbrella pages (card.html, and sections combined from several pages) lay
+ * out other pages in iframes, like the printed cards. embed.js sizes each
+ * iframe to its content and adds class "embedded" to the embedded page.
+ */
+main.umbrella { max-width: 80rem; }
+
+iframe.embed {
+  display: block;
+  width: 100%;
+  height: 24rem;            /* fallback when embed.js can't size it */
+  border: 0;
+  overflow: auto;
+}
+iframe.embed.fitted { overflow: hidden; }
+
+/* The card: a label block, then sections on a grid. */
+.card-sheet {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.6rem 1.2rem;
+  align-items: start;
+}
+.card-sheet > * { grid-column: 1 / -1; min-width: 0; }
+.card-sheet .w2  { grid-column: span 2; }
+.card-sheet .w3  { grid-column: span 3; }
+.card-sheet .w4  { grid-column: span 4; }
+.card-sheet .w5  { grid-column: span 5; }
+.card-sheet .w6  { grid-column: span 6; }
+.card-sheet .w7  { grid-column: span 7; }
+.card-sheet .w8  { grid-column: span 8; }
+.card-sheet .w9  { grid-column: span 9; }
+.card-sheet .w10 { grid-column: span 10; }
+.card-sheet .stack { display: flex; flex-direction: column; gap: 0.6rem; }
+/* A table whose heading is hidden, beside one whose heading is shown. */
+.card-sheet .below-heading { margin-top: 1.95rem; }
+
+.card-label { line-height: 1.1; }
+.card-label .card-id { display: block; font-size: 4.2rem; line-height: 0.9; }
+.card-label .card-name { display: block; font-size: 1.3rem; margin-top: 0.3rem; }
+.card-label .revised { display: block; margin: 0.3rem 0 0; font-size: 0.75rem; }
+
+.view-links { font-size: 0.9rem; margin: -0.25rem 0 1rem; }
+
+/* On narrow screens the card becomes a single column. */
+@media (max-width: 48rem) {
+  .card-sheet > * { grid-column: 1 / -1 !important; }
+}
+
+/* A page shown inside an umbrella page. */
+.embedded body { font-size: 14px; background: transparent; }
+.embedded .breadcrumbs { display: none; }
+.embedded main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  display: flow-root;
+}
+.embedded h1 { font-size: 1.05rem; margin: 0 0 0.3rem; }
+.embedded h1 > b:first-child { font-size: 1.2rem; }
+/* data-class="part-only": show only a heading's .part line (e.g. a table
+   split off from a section whose main heading is already shown above it). */
+.embedded.part-only h1 { font-size: 0; margin-bottom: 0.2rem; }
+.embedded.part-only h1 > :not(.part) { display: none; }
+.embedded.part-only h1 .part { font-size: 14px; font-weight: bold; margin: 0; }
+.embedded table.grammar-table { width: 100%; margin: 0 0 0.2rem; }
+.embedded.natural table.grammar-table { width: auto; }
+.embedded .footnotes { max-width: none; margin: 0.1rem 0 0; font-size: 0.8rem; }
+.embedded p.note, .embedded p.intro { max-width: none; margin: 0.2rem 0; }
+.embedded ul.items, .embedded ol.items { margin: 0.2rem 0; }
+.embedded ul.words, .embedded ul.verbs { columns: 4 12rem; }
+
+/* data-class="columns": long two-column lists (5a) flow in columns, as on
+   the cards. Add "grouped" when rows are grouped in <tbody>s with a
+   rowspan heading (5b, 3a.V), and "columns-2" for two columns. */
+.embedded.columns table.grammar-table {
+  display: block; columns: 4 14rem; column-gap: 1.2rem; width: 100%;
+}
+.embedded.columns.columns-2 table.grammar-table { columns: 2 18rem; }
+.embedded.columns table.grammar-table thead,
+.embedded.columns table.grammar-table tr.header { display: none; }
+.embedded.columns table.grammar-table tbody { display: block; }
+.embedded.columns table.grammar-table tr { display: flex; break-inside: avoid; }
+.embedded.columns table.grammar-table tr > * {
+  flex: 0 0 55%; text-align: left; background: none;
+  border: 0; border-bottom: 1px solid var(--rule); padding: 0.1rem 0.25rem;
+}
+.embedded.columns table.grammar-table tr > * + * { flex-basis: 45%; }
+.embedded.columns.grouped table.grammar-table tbody {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  break-inside: avoid; border-top: 0;
+}
+.embedded.columns.grouped table.grammar-table tr { display: contents; }
+.embedded.columns.grouped table.grammar-table tr > * { grid-column: 2; }
+.embedded.columns.grouped table.grammar-table tr > th { grid-column: 1; grid-row: span 40; }
+.embedded.columns.grouped table.grammar-table tbody:nth-of-type(even) > tr > * { background: var(--band-bg); }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
 
 @media print {
   .breadcrumbs { display: none; }
